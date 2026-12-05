@@ -1,10 +1,12 @@
+import org.gradle.api.file.DuplicatesStrategy
+
 plugins {
     id("java")
     id("com.gradleup.shadow") version "9.2.2"
 }
 
 group = "net.zithium"
-version = "2.11.3"
+version = "2.11.5"
 description = "DeluxeCoinflip"
 
 repositories {
@@ -31,11 +33,13 @@ dependencies {
 
     compileOnly("io.papermc.paper:paper-api:26.2.build.62-beta")
 
-    compileOnly("me.clip:placeholderapi:2.12.2")
+    compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("com.mojang:authlib:1.5.21")
     compileOnly("org.jetbrains:annotations:26.0.2-1")
 
-    compileOnly("com.github.Realizedd:TokenManager:3.2.4") { isTransitive = false }
+    compileOnly("com.github.Realizedd:TokenManager:3.2.4") {
+        isTransitive = false
+    }
     compileOnly("net.milkbowl.vault:VaultAPI:1.7")
     compileOnly("org.black_ixx:playerpoints:3.2.6")
     compileOnly("net.leonemc:neon-bukkit:1.0.0-SNAPSHOT") { isTransitive = false }
@@ -51,20 +55,28 @@ tasks.compileJava {
 }
 
 tasks {
+    jar {
+        enabled = false
+    }
+
     build {
         dependsOn("shadowJar")
     }
 
     processResources {
-        val props = mapOf("version" to version)
+        val props = mapOf("version" to project.version)
+
         inputs.properties(props)
         filteringCharset = "UTF-8"
+
         filesMatching("plugin.yml") {
             expand(props)
         }
     }
 
     shadowJar {
+        archiveFileName.set("DeluxeCoinflip-${project.version}.jar")
+
         minimize {
             exclude(dependency("com.tcoded:FoliaLib:.*"))
         }
@@ -75,10 +87,17 @@ tasks {
 
         exclude("net/kyori/**")
 
-        archiveFileName.set("DeluxeCoinflip-${project.version}.jar")
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+        mergeServiceFiles()
+
+        filesMatching("META-INF/services/**") {
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        }
+
         relocate("dev.triumphteam.gui", "net.zithium.deluxecoinflip.libs.gui")
         relocate("net.zithium.library", "net.zithium.deluxecoinflip.libs.library")
         relocate("com.tcoded.folialib", "net.zithium.deluxecoinflip.libs.folialib")
-        relocate("org.bstats", "net.zithium.deluxecoinflip.libs.metrics") // bStats
+        relocate("org.bstats", "net.zithium.deluxecoinflip.libs.metrics")
     }
 }
